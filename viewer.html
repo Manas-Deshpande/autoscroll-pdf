@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auto Scroll PDF</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+        }
+        #pdf-container {
+            width: 100vw;
+            height: 100vh;
+            overflow-y: scroll;
+            background: #f0f0f0;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+
+<div id="pdf-container"></div>
+
+<!-- PDF.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+
+<script>
+const url = "b5184102-0578-4808-b723-0c85b020842b.pdf";  // Your PDF
+const container = document.getElementById('pdf-container');
+
+let speed = 10; // scroll speed
+
+// Load PDF
+pdfjsLib.getDocument(url).promise.then(function(pdf) {
+    let total = pdf.numPages;
+
+    // Render all pages
+    for (let pageNum = 1; pageNum <= total; pageNum++) {
+        pdf.getPage(pageNum).then(function(page) {
+            const viewport = page.getViewport({ scale: 1.5 });
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+            container.appendChild(canvas);
+
+            page.render({
+                canvasContext: context,
+                viewport: viewport
+            });
+        });
+    }
+
+    // Start autoscroll after rendering delay
+    setTimeout(function scrollNow() {
+        function autoScroll() {
+            container.scrollTop += speed;
+            requestAnimationFrame(autoScroll);
+        }
+        autoScroll();
+    }, 2000);
+});
+</script>
+
+</body>
+</html>
